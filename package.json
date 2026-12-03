@@ -61,7 +61,7 @@
         },
         "finecode.devWorkspacePythonPath": {
           "default": "",
-          "description": "Absolute path of the workspace's dev_workspace interpreter; empty uses `<folder>/.venvs/dev_workspace`. Set by the managed devcontainer setup; when set it is used for every folder.",
+          "description": "Absolute path of the workspace's dev_workspace interpreter; empty uses `<folder>/.venvs/dev_workspace`. Set by the managed devcontainer setup; used for a folder unless that folder is covered by a finecode.devWorkspacePythonPaths entry.",
           "scope": "machine",
           "type": "string"
         },
@@ -91,6 +91,12 @@
           ],
           "scope": "window",
           "type": "string"
+        },
+        "finecode.devWorkspacePythonPaths": {
+          "default": {},
+          "description": "Per-folder dev_workspace interpreters keyed by workspace source-root path (longest prefix wins); a folder with an entry uses its interpreter, other folders use finecode.devWorkspacePythonPath or the `<folder>/.venvs/dev_workspace` lookup. Written by the managed devcontainer setup.",
+          "scope": "machine",
+          "type": "object"
         }
       }
     },

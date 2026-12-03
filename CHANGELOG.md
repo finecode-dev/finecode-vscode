@@ -8,7 +8,8 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 
 ### Added
 
-- New `finecode.devWorkspacePythonPath` setting (machine scope): absolute path of the workspace's dev_workspace interpreter; empty keeps the `<folder>/.venvs/dev_workspace` lookup. The managed devcontainer setup writes it; when set it is used for every folder.
+- New `finecode.devWorkspacePythonPaths` setting (machine scope, object, default `{}`): per-folder dev_workspace interpreters keyed by workspace source-root path; longest prefix wins. A folder with an entry uses its interpreter; other folders use `finecode.devWorkspacePythonPath` or the `<folder>/.venvs/dev_workspace` lookup.
+- `finecode.devWorkspacePythonPath` no longer claims to be used for every folder: folders with a `finecode.devWorkspacePythonPaths` entry use their entry.
 
 ## [0.6.0] - 2026-06-04
 

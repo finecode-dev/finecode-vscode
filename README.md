@@ -31,7 +31,9 @@ The extension expects FineCode in:
 
 Set `finecode.devWorkspacePythonPath` (machine scope) to an absolute
 interpreter path to override the lookup — the managed devcontainer setup
-writes it for you. When set it is used for every workspace folder.
+writes it for you. It is used for a folder unless that folder is covered by
+a `finecode.devWorkspacePythonPaths` entry (machine scope, object keyed by
+workspace source-root path, longest prefix wins).
 
 ## Quick Start
 
