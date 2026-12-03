@@ -5,7 +5,7 @@
   "engines": {
     "vscode": "^1.109.0"
   },
-  "version": "0.6.0",
+  "version": "0.7.0",
   "preview": false,
   "serverInfo": {
     "name": "FineCode",
@@ -56,6 +56,12 @@
             "Notifications are shown for errors and warnings.",
             "Notifications are show for anything that the server chooses to show."
           ],
+          "scope": "machine",
+          "type": "string"
+        },
+        "finecode.devWorkspacePythonPath": {
+          "default": "",
+          "description": "Absolute path of the workspace's dev_workspace interpreter; empty uses `<folder>/.venvs/dev_workspace`. Set by the managed devcontainer setup; when set it is used for every folder.",
           "scope": "machine",
           "type": "string"
         },

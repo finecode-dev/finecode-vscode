@@ -29,6 +29,10 @@ The extension expects FineCode in:
 - `.venvs/dev_workspace/bin/python` (Linux/macOS)
 - `.venvs\dev_workspace\Scripts\python.exe` (Windows)
 
+Set `finecode.devWorkspacePythonPath` (machine scope) to an absolute
+interpreter path to override the lookup — the managed devcontainer setup
+writes it for you. When set it is used for every workspace folder.
+
 ## Quick Start
 
 1. Set up FineCode in your project using:

@@ -13,6 +13,7 @@ import { FineCodeActionsProvider, ActionTreeNode, FinecodeGetActionsResponse } f
 import { createOutputChannel } from './logging';
 import * as lsProtocol from "vscode-languageserver-protocol";
 import { createTestController } from "./test-controller";
+import { resolveDevWorkspacePythonPath } from "./interpreterPath";
 
 
 const lsClientsByFolder = new Map<string, LanguageClient>();
@@ -26,12 +27,8 @@ function getWorkspaceMode(): 'per-folder' | 'single' {
     return vscode.workspace.getConfiguration('finecode').get<'per-folder' | 'single'>('workspaceMode', 'per-folder');
 }
 
-function getDevWorkspacePythonPath(workspacePath: string): string {
-    if (process.platform === 'win32') {
-        return path.join(workspacePath, '.venvs', 'dev_workspace', 'Scripts', 'python.exe');
-    }
-
-    return path.join(workspacePath, '.venvs', 'dev_workspace', 'bin', 'python');
+function getConfiguredPythonPath(): string {
+    return vscode.workspace.getConfiguration('finecode').get<string>('devWorkspacePythonPath', '');
 }
 
 function getClientForActiveEditor(): LanguageClient | undefined {
@@ -72,7 +69,7 @@ function createFineCodeMcpServerDefinitionProvider(outputChannel: vscode.LogOutp
             }
 
             const rootPath = folders[0].uri.fsPath;
-            const pythonPath = getDevWorkspacePythonPath(rootPath);
+            const pythonPath = resolveDevWorkspacePythonPath(rootPath, getConfiguredPythonPath());
             if (!fs.existsSync(pythonPath)) {
                 outputChannel.warn(`FineCode MCP provider: no dev_workspace python in ${rootPath}. Expected path: ${DEV_WORKSPACE_PYTHON_DISPLAY_PATH}`);
                 return [];
@@ -267,7 +264,7 @@ const startFolderWorkspaceManager = async (
     outputChannel: vscode.LogOutputChannel,
     actionsProvider: FineCodeActionsProvider,
 ): Promise<void> => {
-    const devWorkspacePythonPath = getDevWorkspacePythonPath(folderPath);
+    const devWorkspacePythonPath = resolveDevWorkspacePythonPath(folderPath, getConfiguredPythonPath());
     outputChannel.info(`Checking for Python at: ${devWorkspacePythonPath}`);
     if (!fs.existsSync(devWorkspacePythonPath)) {
         outputChannel.warn(`Python not found at: ${devWorkspacePythonPath}. Expected: ${DEV_WORKSPACE_PYTHON_DISPLAY_PATH}`);
@@ -412,7 +409,8 @@ const runWorkspaceManager = async (outputChannel: vscode.LogOutputChannel, actio
         const firstFolder = vscode.workspace.workspaceFolders[0];
         await startFolderWorkspaceManager(firstFolder.uri.fsPath, outputChannel, actionsProvider);
         if (!lsClientsByFolder.has(firstFolder.uri.fsPath)) {
-            outputChannel.error(`No dev_workspace found in workspace folders. Expected path: ${DEV_WORKSPACE_PYTHON_DISPLAY_PATH}`);
+            const expected = resolveDevWorkspacePythonPath(firstFolder.uri.fsPath, getConfiguredPythonPath());
+            outputChannel.error(`No dev_workspace found in workspace folders. Expected path: ${DEV_WORKSPACE_PYTHON_DISPLAY_PATH}. Resolved path: ${expected}`);
             outputChannel.error('Please create the virtual environment and restart the extension.');
         }
     } else {
